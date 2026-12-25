@@ -19,6 +19,7 @@ describe('Admin course management', () => {
     const loginPage = new LoginPage(driver);
     await loginPage.open();
     await loginPage.login(primaryUsers.admin.username, primaryUsers.admin.password);
+    await loginPage.expectLoggedIn();
 
     adminCoursesPage = new AdminCoursesPage(driver);
     await adminCoursesPage.open();

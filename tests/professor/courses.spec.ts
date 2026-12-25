@@ -14,6 +14,7 @@ describe('Professor course list', () => {
     const loginPage = new LoginPage(driver);
     await loginPage.open();
     await loginPage.login(primaryUsers.professor.username, primaryUsers.professor.password);
+    await loginPage.expectLoggedIn();
 
     professorCoursesPage = new ProfessorCoursesPage(driver);
     await professorCoursesPage.open();

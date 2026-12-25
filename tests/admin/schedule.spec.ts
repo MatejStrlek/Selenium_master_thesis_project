@@ -18,6 +18,7 @@ describe('Admin schedule management', () => {
     const loginPage = new LoginPage(driver);
     await loginPage.open();
     await loginPage.login(primaryUsers.admin.username, primaryUsers.admin.password);
+    await loginPage.expectLoggedIn();
 
     adminSchedulePage = new AdminSchedulePage(driver);
     await adminSchedulePage.open();

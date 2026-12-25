@@ -18,6 +18,7 @@ describe('Admin user management', () => {
     const loginPage = new LoginPage(driver);
     await loginPage.open();
     await loginPage.login(primaryUsers.admin.username, primaryUsers.admin.password);
+    await loginPage.expectLoggedIn();
 
     adminUsersPage = new AdminUsersPage(driver);
     await adminUsersPage.open();

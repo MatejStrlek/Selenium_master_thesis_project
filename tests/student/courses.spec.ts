@@ -15,6 +15,7 @@ describe('Student course enrollment', () => {
     const loginPage = new LoginPage(driver);
     await loginPage.open();
     await loginPage.login(primaryUsers.student.username, primaryUsers.student.password);
+    await loginPage.expectLoggedIn();
 
     studentCoursesPage = new StudentCoursesPage(driver);
     studentEnrollmentsPage = new StudentEnrollmentsPage(driver);

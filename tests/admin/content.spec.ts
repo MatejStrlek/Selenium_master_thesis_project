@@ -18,6 +18,7 @@ describe('Admin course content management', () => {
     const loginPage = new LoginPage(driver);
     await loginPage.open();
     await loginPage.login(primaryUsers.admin.username, primaryUsers.admin.password);
+    await loginPage.expectLoggedIn();
 
     adminCourseContentPage = new AdminCourseContentPage(driver);
   });

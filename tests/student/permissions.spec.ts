@@ -33,6 +33,7 @@ describe('Student permissions', () => {
         const loginPage = new LoginPage(driver);
         await loginPage.open();
         await loginPage.login(primaryUsers.student.username, primaryUsers.student.password);
+        await loginPage.expectLoggedIn();
 
         await loginPage.goto(path);
         const heading = await driver.wait(

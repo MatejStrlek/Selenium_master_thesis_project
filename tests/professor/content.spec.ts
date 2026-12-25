@@ -16,6 +16,7 @@ describe('Professor course content management', () => {
     const loginPage = new LoginPage(driver);
     await loginPage.open();
     await loginPage.login(primaryUsers.professor.username, primaryUsers.professor.password);
+    await loginPage.expectLoggedIn();
 
     professorCourseContentPage = new ProfessorCourseContentPage(driver);
   });
