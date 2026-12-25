@@ -1,7 +1,5 @@
-import { By, until, WebElement } from 'selenium-webdriver';
-import { expect } from 'chai';
+import { By, WebElement } from 'selenium-webdriver';
 import { BasePage } from '../BasePage';
-import { DEFAULT_TIMEOUT } from '../../utils/env';
 
 /** /student/courses/my-courses — the student's active enrollments. */
 export class StudentEnrollmentsPage extends BasePage {
@@ -14,29 +12,23 @@ export class StudentEnrollmentsPage extends BasePage {
     return By.xpath(`//tr[td[normalize-space()="${courseCode}"]]`);
   }
 
-  private async findEnrollmentRow(courseCode: string, timeout = DEFAULT_TIMEOUT): Promise<WebElement> {
-    return this.driver.wait(until.elementLocated(this.enrollmentRowLocator(courseCode)), timeout);
+  private async findEnrollmentRow(courseCode: string): Promise<WebElement> {
+    return this.wait.located(this.enrollmentRowLocator(courseCode));
   }
 
   /** Native `confirm()` dialog, same pattern as the admin/professor delete flows. */
   async drop(courseCode: string): Promise<void> {
     const row = await this.findEnrollmentRow(courseCode);
     await this.click(await row.findElement(By.css('[data-testid^="drop-enrollment-"]')));
-    const alert = await this.driver.wait(until.alertIsPresent(), DEFAULT_TIMEOUT);
-    await alert.accept();
-    await this.driver.wait(until.stalenessOf(row), DEFAULT_TIMEOUT);
+    await this.wait.acceptAlert();
+    await this.wait.replaced(row);
   }
 
   async expectEnrolled(courseCode: string): Promise<void> {
-    const row = await this.findEnrollmentRow(courseCode);
-    expect(await row.isDisplayed()).to.be.true;
+    await this.wait.visible(this.enrollmentRowLocator(courseCode));
   }
 
-  async expectNotEnrolled(courseCode: string, timeout = DEFAULT_TIMEOUT): Promise<void> {
-    await this.driver.wait(
-      async () => (await this.driver.findElements(this.enrollmentRowLocator(courseCode))).length === 0,
-      timeout,
-      `Expected course "${courseCode}" to no longer be enrolled`,
-    );
+  async expectNotEnrolled(courseCode: string): Promise<void> {
+    await this.wait.gone(this.enrollmentRowLocator(courseCode));
   }
 }

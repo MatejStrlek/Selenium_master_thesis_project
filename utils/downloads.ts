@@ -1,7 +1,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { WebDriver } from 'selenium-webdriver';
-import { DEFAULT_TIMEOUT } from './env';
+import { Wait } from './wait';
 
 export const DOWNLOAD_DIR = path.join(__dirname, '..', '.downloads');
 
@@ -30,14 +30,9 @@ export async function prepareDownloadDir(driver: WebDriver): Promise<void> {
   }
 }
 
-export async function waitForDownload(extension: string, timeoutMs = DEFAULT_TIMEOUT): Promise<string> {
-  const deadline = Date.now() + timeoutMs;
-  while (Date.now() < deadline) {
-    const match = fs
-      .readdirSync(DOWNLOAD_DIR)
-      .find((f) => f.endsWith(extension) && !f.endsWith('.crdownload'));
-    if (match) return match;
-    await new Promise((resolve) => setTimeout(resolve, 200));
-  }
-  throw new Error(`No "${extension}" file appeared in ${DOWNLOAD_DIR} within ${timeoutMs}ms`);
+export async function waitForDownload(wait: Wait, extension: string): Promise<string> {
+  return wait.until(
+    async () => fs.readdirSync(DOWNLOAD_DIR).find((f) => f.endsWith(extension) && !f.endsWith('.crdownload')),
+    `Expected a "${extension}" file in ${DOWNLOAD_DIR}`,
+  ) as Promise<string>;
 }

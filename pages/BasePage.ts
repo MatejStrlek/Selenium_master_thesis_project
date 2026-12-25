@@ -1,16 +1,21 @@
-import { By, WebDriver, WebElement, until } from 'selenium-webdriver';
+import { By, WebDriver, WebElement } from 'selenium-webdriver';
 import { Select } from 'selenium-webdriver/lib/select';
-import { baseURL, DEFAULT_TIMEOUT } from '../utils/env';
+import { baseURL } from '../utils/env';
+import { Wait } from '../utils/wait';
 
 export class BasePage {
-  constructor(protected driver: WebDriver) {}
+  protected readonly wait: Wait;
+
+  constructor(protected driver: WebDriver) {
+    this.wait = new Wait(driver);
+  }
 
   async goto(path: string): Promise<void> {
     await this.driver.get(`${baseURL}${path}`);
   }
 
-  async waitForUrlContains(fragment: string, timeout = DEFAULT_TIMEOUT): Promise<void> {
-    await this.driver.wait(until.urlContains(fragment), timeout);
+  async waitForUrlContains(fragment: string): Promise<void> {
+    await this.wait.urlContains(fragment);
   }
 
   /**
@@ -25,11 +30,8 @@ export class BasePage {
    * through the label sidesteps that entirely, the same way Playwright's
    * suite does by construction.
    */
-  async findByLabel(labelText: string, timeout = DEFAULT_TIMEOUT): Promise<WebElement> {
-    const label = await this.driver.wait(
-      until.elementLocated(By.xpath(`//label[normalize-space()="${labelText}"]`)),
-      timeout,
-    );
+  async findByLabel(labelText: string): Promise<WebElement> {
+    const label = await this.wait.located(By.xpath(`//label[normalize-space()="${labelText}"]`));
     const forId = await label.getAttribute('for');
     if (!forId) throw new Error(`Label "${labelText}" has no "for" attribute`);
     return this.driver.findElement(By.id(forId));
@@ -82,8 +84,8 @@ export class BasePage {
     await this.driver.executeScript('arguments[0].click();', element);
   }
 
-  async waitAndClick(locator: By, timeout = DEFAULT_TIMEOUT): Promise<void> {
-    const element = await this.driver.wait(until.elementLocated(locator), timeout);
+  async waitAndClick(locator: By): Promise<void> {
+    const element = await this.wait.located(locator);
     await this.click(element);
   }
 
@@ -100,7 +102,7 @@ export class BasePage {
   async switchLanguage(lang: 'en' | 'hr' | 'de'): Promise<void> {
     await this.waitAndClick(By.css('[data-testid="language-dropdown-toggle"]'));
     const option = await this.driver.findElement(By.css(`[data-testid="language-option-${lang}"]`));
-    await this.driver.wait(until.elementIsVisible(option), DEFAULT_TIMEOUT);
+    await this.wait.shown(option);
     await this.click(option);
   }
 }

@@ -1,8 +1,7 @@
-import { By, until, WebElement } from 'selenium-webdriver';
+import { By, WebElement } from 'selenium-webdriver';
 import { expect } from 'chai';
 import { BasePage } from '../BasePage';
 import { waitForDownload } from '../../utils/downloads';
-import { DEFAULT_TIMEOUT } from '../../utils/env';
 
 /**
  * /professor/courses/{id}/students — roster + grading for one course.
@@ -17,17 +16,13 @@ export class ProfessorGradingPage extends BasePage {
     return By.xpath(`//tr[.//strong[normalize-space()="${lastName}"]]`);
   }
 
-  async expectCurrentGrade(lastName: string, grade: number, timeout = DEFAULT_TIMEOUT): Promise<void> {
-    const row = await this.driver.wait(until.elementLocated(this.studentRowLocator(lastName)), timeout);
+  async expectCurrentGrade(lastName: string, grade: number): Promise<void> {
+    const row = await this.wait.located(this.studentRowLocator(lastName));
     expect(await row.getText()).to.include(String(grade));
   }
 
-  async expectNotInRoster(lastName: string, timeout = DEFAULT_TIMEOUT): Promise<void> {
-    await this.driver.wait(
-      async () => (await this.driver.findElements(this.studentRowLocator(lastName))).length === 0,
-      timeout,
-      `Expected "${lastName}" to no longer be in the roster`,
-    );
+  async expectNotInRoster(lastName: string): Promise<void> {
+    await this.wait.gone(this.studentRowLocator(lastName));
   }
 
   /**
@@ -38,10 +33,7 @@ export class ProfessorGradingPage extends BasePage {
    * known quirks). `tbody tr` (not `table tr`) excludes the header row.
    */
   async gradeFirstAvailableStudent(grade: number): Promise<string> {
-    const firstRow: WebElement = await this.driver.wait(
-      until.elementLocated(By.css('tbody tr')),
-      DEFAULT_TIMEOUT,
-    );
+    const firstRow: WebElement = await this.wait.located(By.css('tbody tr'));
     const lastName = await firstRow.findElement(By.css('strong')).getText();
     const gradeInput = await firstRow.findElement(By.css('[data-testid^="grade-input-"]'));
     await gradeInput.clear();
@@ -52,6 +44,6 @@ export class ProfessorGradingPage extends BasePage {
 
   async exportCsv(): Promise<string> {
     await this.waitAndClick(By.css('[data-testid="export-grades-button"]'));
-    return waitForDownload('.csv');
+    return waitForDownload(this.wait, '.csv');
   }
 }

@@ -1,7 +1,5 @@
-import { By, until, WebElement } from 'selenium-webdriver';
-import { expect } from 'chai';
+import { By, WebElement } from 'selenium-webdriver';
 import { BasePage } from '../BasePage';
-import { DEFAULT_TIMEOUT } from '../../utils/env';
 
 export type ContentType = 'LECTURE' | 'ASSIGNMENT' | 'QUIZ' | 'READING_MATERIAL' | 'ANNOUNCEMENT' | 'OTHER';
 
@@ -27,12 +25,12 @@ export class AdminCourseContentPage extends BasePage {
     return By.xpath(`//tr[td/strong[normalize-space()="${title}"]]`);
   }
 
-  private async findContentRow(title: string, timeout = DEFAULT_TIMEOUT): Promise<WebElement> {
-    return this.driver.wait(until.elementLocated(this.contentRowLocator(title)), timeout);
+  private async findContentRow(title: string): Promise<WebElement> {
+    return this.wait.located(this.contentRowLocator(title));
   }
 
-  private async waitForListPage(timeout = DEFAULT_TIMEOUT): Promise<void> {
-    await this.driver.wait(until.elementLocated(By.css('[data-testid="create-content-button"]')), timeout);
+  private async waitForListPage(): Promise<void> {
+    await this.wait.located(By.css('[data-testid="create-content-button"]'));
   }
 
   /**
@@ -52,7 +50,7 @@ export class AdminCourseContentPage extends BasePage {
   async createContent(courseId: number, data: Required<Pick<ContentFormData, 'title' | 'contentType'>> & ContentFormData): Promise<void> {
     await this.open(courseId);
     await this.waitAndClick(By.css('[data-testid="create-content-button"]'));
-    await this.driver.wait(until.elementLocated(By.css('[data-testid="content-form"]')), DEFAULT_TIMEOUT);
+    await this.wait.located(By.css('[data-testid="content-form"]'));
     await this.fillForm(data);
     await this.waitAndClick(By.css('[data-testid="content-form-submit"]'));
     await this.waitForListPage();
@@ -62,7 +60,7 @@ export class AdminCourseContentPage extends BasePage {
     await this.open(courseId);
     const row = await this.findContentRow(title);
     await this.click(await row.findElement(By.css('[data-testid^="edit-content-"]')));
-    await this.driver.wait(until.elementLocated(By.css('[data-testid="content-form"]')), DEFAULT_TIMEOUT);
+    await this.wait.located(By.css('[data-testid="content-form"]'));
     await this.fillForm(data);
     await this.waitAndClick(By.css('[data-testid="content-form-submit"]'));
     await this.waitForListPage();
@@ -73,9 +71,8 @@ export class AdminCourseContentPage extends BasePage {
     await this.open(courseId);
     const row = await this.findContentRow(title);
     await this.click(await row.findElement(By.css('[data-testid^="delete-content-"]')));
-    const alert = await this.driver.wait(until.alertIsPresent(), DEFAULT_TIMEOUT);
-    await alert.accept();
-    await this.driver.wait(until.stalenessOf(row), DEFAULT_TIMEOUT);
+    await this.wait.acceptAlert();
+    await this.wait.replaced(row);
   }
 
   /** A plain POST form submit, no confirm dialog — the row's own id survives the reload, its DOM node doesn't. */
@@ -83,20 +80,15 @@ export class AdminCourseContentPage extends BasePage {
     await this.open(courseId);
     const row = await this.findContentRow(title);
     await this.click(await row.findElement(By.css('[data-testid^="toggle-publish-content-"]')));
-    await this.driver.wait(until.stalenessOf(row), DEFAULT_TIMEOUT);
+    await this.wait.replaced(row);
   }
 
   async expectContentVisible(title: string): Promise<void> {
-    const row = await this.findContentRow(title);
-    expect(await row.isDisplayed()).to.be.true;
+    await this.wait.visible(this.contentRowLocator(title));
   }
 
-  async expectContentHidden(title: string, timeout = DEFAULT_TIMEOUT): Promise<void> {
-    await this.driver.wait(
-      async () => (await this.driver.findElements(this.contentRowLocator(title))).length === 0,
-      timeout,
-      `Expected content "${title}" to be gone from the list`,
-    );
+  async expectContentHidden(title: string): Promise<void> {
+    await this.wait.gone(this.contentRowLocator(title));
   }
 
   async getContentRowText(title: string): Promise<string> {

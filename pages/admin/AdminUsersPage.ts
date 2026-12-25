@@ -1,7 +1,5 @@
-import { By, until, WebElement } from 'selenium-webdriver';
-import { expect } from 'chai';
+import { By, WebElement } from 'selenium-webdriver';
 import { BasePage } from '../BasePage';
-import { DEFAULT_TIMEOUT } from '../../utils/env';
 
 export interface UserFormData {
   username?: string;
@@ -22,7 +20,7 @@ export class AdminUsersPage extends BasePage {
     await this.selectByLabel('Filter by Role', role);
     // The filter <select> auto-submits via onchange, a real page navigation —
     // wait for the table to re-render before the caller asserts on it.
-    await this.driver.wait(until.elementLocated(By.css('table')), DEFAULT_TIMEOUT);
+    await this.wait.located(By.css('table'));
   }
 
   /**
@@ -33,8 +31,8 @@ export class AdminUsersPage extends BasePage {
     return By.xpath(`//tr[td[normalize-space()="${username}"]]`);
   }
 
-  private async findUserRow(username: string, timeout = DEFAULT_TIMEOUT): Promise<WebElement> {
-    return this.driver.wait(until.elementLocated(this.userRowLocator(username)), timeout);
+  private async findUserRow(username: string): Promise<WebElement> {
+    return this.wait.located(this.userRowLocator(username));
   }
 
   /**
@@ -53,7 +51,7 @@ export class AdminUsersPage extends BasePage {
    */
   async createUser(data: Required<UserFormData>): Promise<void> {
     await this.waitAndClick(By.css('[data-testid="create-user-button"]'));
-    await this.driver.wait(until.elementLocated(By.css('[data-testid="user-form"]')), DEFAULT_TIMEOUT);
+    await this.wait.located(By.css('[data-testid="user-form"]'));
     await this.fillByLabel('Username', data.username);
     await this.fillByLabel('Password', data.password);
     await this.fillByLabel('First Name', data.firstName);
@@ -76,35 +74,29 @@ export class AdminUsersPage extends BasePage {
   async editUser(username: string, data: Omit<UserFormData, 'username' | 'password'>): Promise<void> {
     const row = await this.findUserRow(username);
     await this.click(await row.findElement(By.css('[data-testid^="edit-user-"]')));
-    const form = await this.driver.wait(until.elementLocated(By.css('[data-testid="user-form"]')), DEFAULT_TIMEOUT);
+    const form = await this.wait.located(By.css('[data-testid="user-form"]'));
     if (data.firstName) await this.fillByLabel('First Name', data.firstName);
     if (data.lastName) await this.fillByLabel('Last Name', data.lastName);
     if (data.email) await this.fillByLabel('Email', data.email);
     if (data.role) await this.selectByLabel('Role', data.role);
     await this.waitAndClick(By.css('[data-testid="user-form-submit"]'));
-    await this.driver.wait(until.stalenessOf(form), DEFAULT_TIMEOUT);
+    await this.wait.replaced(form);
   }
 
   /** Native `confirm()` dialog, same pattern as AdminCoursesPage.deleteCourse. */
   async deleteUser(username: string): Promise<void> {
     const row = await this.findUserRow(username);
     await this.click(await row.findElement(By.css('[data-testid^="delete-user-"]')));
-    const alert = await this.driver.wait(until.alertIsPresent(), DEFAULT_TIMEOUT);
-    await alert.accept();
-    await this.driver.wait(until.stalenessOf(row), DEFAULT_TIMEOUT);
+    await this.wait.acceptAlert();
+    await this.wait.replaced(row);
   }
 
   async expectUserVisible(username: string): Promise<void> {
-    const row = await this.findUserRow(username);
-    expect(await row.isDisplayed()).to.be.true;
+    await this.wait.visible(this.userRowLocator(username));
   }
 
-  async expectUserHidden(username: string, timeout = DEFAULT_TIMEOUT): Promise<void> {
-    await this.driver.wait(
-      async () => (await this.driver.findElements(this.userRowLocator(username))).length === 0,
-      timeout,
-      `Expected user "${username}" to be gone from the list`,
-    );
+  async expectUserHidden(username: string): Promise<void> {
+    await this.wait.gone(this.userRowLocator(username));
   }
 
   async getUserRowText(username: string): Promise<string> {

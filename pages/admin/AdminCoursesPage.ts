@@ -1,7 +1,5 @@
-import { By, until, WebElement } from 'selenium-webdriver';
-import { expect } from 'chai';
+import { By, WebElement } from 'selenium-webdriver';
 import { BasePage } from '../BasePage';
-import { DEFAULT_TIMEOUT } from '../../utils/env';
 
 export interface CourseFormData {
   courseCode?: string;
@@ -24,8 +22,8 @@ export class AdminCoursesPage extends BasePage {
     return By.xpath(`//tr[td/strong[normalize-space()="${courseCode}"]]`);
   }
 
-  private async findCourseRow(courseCode: string, timeout = DEFAULT_TIMEOUT): Promise<WebElement> {
-    return this.driver.wait(until.elementLocated(this.courseRowLocator(courseCode)), timeout);
+  private async findCourseRow(courseCode: string): Promise<WebElement> {
+    return this.wait.located(this.courseRowLocator(courseCode));
   }
 
   /**
@@ -37,8 +35,8 @@ export class AdminCoursesPage extends BasePage {
    * course code) would satisfy that wait immediately and silently mask the
    * failure instead of surfacing it.
    */
-  private async waitForListPage(timeout = DEFAULT_TIMEOUT): Promise<void> {
-    await this.driver.wait(until.elementLocated(By.css('[data-testid="create-course-button"]')), timeout);
+  private async waitForListPage(): Promise<void> {
+    await this.wait.located(By.css('[data-testid="create-course-button"]'));
   }
 
   private async fillForm(data: CourseFormData): Promise<void> {
@@ -49,7 +47,7 @@ export class AdminCoursesPage extends BasePage {
 
   async createCourse(data: Required<CourseFormData>): Promise<void> {
     await this.waitAndClick(By.css('[data-testid="create-course-button"]'));
-    await this.driver.wait(until.elementLocated(By.css('[data-testid="course-form"]')), DEFAULT_TIMEOUT);
+    await this.wait.located(By.css('[data-testid="course-form"]'));
     await this.fillForm(data);
     await this.waitAndClick(By.css('[data-testid="course-form-submit"]'));
     await this.waitForListPage();
@@ -63,7 +61,7 @@ export class AdminCoursesPage extends BasePage {
   async editCourse(courseCode: string, data: CourseFormData): Promise<void> {
     const row = await this.findCourseRow(courseCode);
     await this.click(await row.findElement(By.css('[data-testid^="edit-course-"]')));
-    await this.driver.wait(until.elementLocated(By.css('[data-testid="course-form"]')), DEFAULT_TIMEOUT);
+    await this.wait.located(By.css('[data-testid="course-form"]'));
     await this.fillForm(data);
     await this.waitAndClick(By.css('[data-testid="course-form-submit"]'));
     await this.waitForListPage();
@@ -77,22 +75,16 @@ export class AdminCoursesPage extends BasePage {
   async deleteCourse(courseCode: string): Promise<void> {
     const row = await this.findCourseRow(courseCode);
     await this.click(await row.findElement(By.css('[data-testid^="delete-course-"]')));
-    const alert = await this.driver.wait(until.alertIsPresent(), DEFAULT_TIMEOUT);
-    await alert.accept();
-    await this.driver.wait(until.stalenessOf(row), DEFAULT_TIMEOUT);
+    await this.wait.acceptAlert();
+    await this.wait.replaced(row);
   }
 
   async expectCourseVisible(courseCode: string): Promise<void> {
-    const row = await this.findCourseRow(courseCode);
-    expect(await row.isDisplayed()).to.be.true;
+    await this.wait.visible(this.courseRowLocator(courseCode));
   }
 
-  async expectCourseHidden(courseCode: string, timeout = DEFAULT_TIMEOUT): Promise<void> {
-    await this.driver.wait(
-      async () => (await this.driver.findElements(this.courseRowLocator(courseCode))).length === 0,
-      timeout,
-      `Expected course "${courseCode}" to be gone from the list`,
-    );
+  async expectCourseHidden(courseCode: string): Promise<void> {
+    await this.wait.gone(this.courseRowLocator(courseCode));
   }
 
   async getCourseRowText(courseCode: string): Promise<string> {

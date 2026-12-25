@@ -1,6 +1,5 @@
-import { By, until } from 'selenium-webdriver';
+import { By } from 'selenium-webdriver';
 import { BasePage } from './BasePage';
-import { DEFAULT_TIMEOUT } from '../utils/env';
 
 export class LoginPage extends BasePage {
   private usernameInput = By.css('#username');
@@ -18,13 +17,13 @@ export class LoginPage extends BasePage {
     await this.driver.findElement(this.submitButton).click();
   }
 
-  async getErrorMessage(timeout = DEFAULT_TIMEOUT): Promise<string> {
-    const alert = await this.driver.wait(until.elementLocated(this.errorAlert), timeout);
-    await this.driver.wait(until.elementIsVisible(alert), timeout);
+  async getErrorMessage(): Promise<string> {
+    const alert = await this.wait.located(this.errorAlert);
+    await this.wait.shown(alert);
     return alert.getText();
   }
 
-  async expectLoggedIn(timeout = DEFAULT_TIMEOUT): Promise<void> {
-    await this.waitForUrlContains('/dashboard', timeout);
+  async expectLoggedIn(): Promise<void> {
+    await this.waitForUrlContains('/dashboard');
   }
 }

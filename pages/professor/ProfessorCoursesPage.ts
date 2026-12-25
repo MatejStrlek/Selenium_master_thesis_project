@@ -1,6 +1,5 @@
-import { By, until, WebElement } from 'selenium-webdriver';
+import { By, WebElement } from 'selenium-webdriver';
 import { BasePage } from '../BasePage';
-import { DEFAULT_TIMEOUT } from '../../utils/env';
 
 /** /professor/courses — courses taught by the logged-in professor. */
 export class ProfessorCoursesPage extends BasePage {
@@ -13,8 +12,8 @@ export class ProfessorCoursesPage extends BasePage {
     return By.xpath(`//tr[td/span[normalize-space()="${courseCode}"]]`);
   }
 
-  async findCourseRow(courseCode: string, timeout = DEFAULT_TIMEOUT): Promise<WebElement> {
-    return this.driver.wait(until.elementLocated(this.courseRowLocator(courseCode)), timeout);
+  async findCourseRow(courseCode: string): Promise<WebElement> {
+    return this.wait.located(this.courseRowLocator(courseCode));
   }
 
   async courseRowCount(courseCode: string): Promise<number> {

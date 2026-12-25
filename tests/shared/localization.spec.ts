@@ -1,7 +1,6 @@
-import { expect } from 'chai';
-import { By, WebDriver, until } from 'selenium-webdriver';
+import { By, WebDriver } from 'selenium-webdriver';
 import { openSession, closeSession } from '../../utils/session';
-import { DEFAULT_TIMEOUT } from '../../utils/env';
+import { Wait } from '../../utils/wait';
 import { LoginPage } from '../../pages/LoginPage';
 import { DashboardPage } from '../../pages/DashboardPage';
 import { StudentCoursesPage } from '../../pages/student/StudentCoursesPage';
@@ -22,12 +21,8 @@ const roleCases = [
   { username: primaryUsers.student.username, password: primaryUsers.student.password, firstName: 'Sara' },
 ];
 
-async function textVisible(driver: WebDriver, tag: string, text: string, timeout = DEFAULT_TIMEOUT): Promise<boolean> {
-  const el = await driver.wait(
-    until.elementLocated(By.xpath(`//${tag}[normalize-space()="${text}"]`)),
-    timeout,
-  );
-  return el.isDisplayed();
+async function expectText(driver: WebDriver, tag: string, text: string): Promise<void> {
+  await new Wait(driver).visible(By.xpath(`//${tag}[normalize-space()="${text}"]`));
 }
 
 describe('Language switching', () => {
@@ -48,13 +43,13 @@ describe('Language switching', () => {
       await loginPage.expectLoggedIn();
 
       await dashboardPage.open();
-      expect(await textVisible(driver, 'span', `Welcome, ${firstName}!`)).to.be.true;
+      await expectText(driver, 'span', `Welcome, ${firstName}!`);
 
       await dashboardPage.switchLanguage('hr');
-      expect(await textVisible(driver, 'span', `Dobro došao, ${firstName}!`)).to.be.true;
+      await expectText(driver, 'span', `Dobro došao, ${firstName}!`);
 
       await dashboardPage.switchLanguage('de');
-      expect(await textVisible(driver, 'span', `Willkommen, ${firstName}!`)).to.be.true;
+      await expectText(driver, 'span', `Willkommen, ${firstName}!`);
     });
   }
 });
@@ -78,13 +73,13 @@ describe('Language persistence', () => {
 
     await dashboardPage.open();
     await dashboardPage.switchLanguage('hr');
-    expect(await textVisible(driver, 'h3', 'Studentski portal')).to.be.true;
+    await expectText(driver, 'h3', 'Studentski portal');
 
     // Navigate to a different page with no ?lang= param.
     await studentCoursesPage.open();
 
     // nav.courses = "Kolegiji" in messages_hr.properties
-    expect(await textVisible(driver, 'a', 'Kolegiji')).to.be.true;
+    await expectText(driver, 'a', 'Kolegiji');
   });
 });
 
@@ -107,12 +102,12 @@ describe('Content-bearing page localization', () => {
     await adminCoursesPage.open();
 
     await adminCoursesPage.switchLanguage('hr');
-    expect(await textVisible(driver, 'a', 'Dodaj novi predmet')).to.be.true;
-    expect(await textVisible(driver, 'th', 'Bodovi')).to.be.true;
+    await expectText(driver, 'a', 'Dodaj novi predmet');
+    await expectText(driver, 'th', 'Bodovi');
 
     await adminCoursesPage.switchLanguage('de');
-    expect(await textVisible(driver, 'a', 'Neuen Kurs hinzufügen')).to.be.true;
-    expect(await textVisible(driver, 'th', 'Credits')).to.be.true;
+    await expectText(driver, 'a', 'Neuen Kurs hinzufügen');
+    await expectText(driver, 'th', 'Credits');
   });
 
   it('student sees the course materials page translated', async () => {
@@ -127,9 +122,9 @@ describe('Content-bearing page localization', () => {
     await studentCourseContentPage.open(courseId.cs101);
 
     await studentCourseContentPage.switchLanguage('hr');
-    expect(await textVisible(driver, 'h4', 'Materijali za kolegij')).to.be.true;
+    await expectText(driver, 'h4', 'Materijali za kolegij');
 
     await studentCourseContentPage.switchLanguage('de');
-    expect(await textVisible(driver, 'h4', 'Kursmaterialien')).to.be.true;
+    await expectText(driver, 'h4', 'Kursmaterialien');
   });
 });

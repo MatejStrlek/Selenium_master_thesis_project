@@ -1,7 +1,5 @@
-import { By, until, WebElement } from 'selenium-webdriver';
-import { expect } from 'chai';
+import { By, WebElement } from 'selenium-webdriver';
 import { BasePage } from '../BasePage';
-import { DEFAULT_TIMEOUT } from '../../utils/env';
 
 export interface ScheduleFormData {
   courseId?: number;
@@ -26,12 +24,12 @@ export class AdminSchedulePage extends BasePage {
     return By.xpath(`//tr[td[normalize-space()="${room}"]]`);
   }
 
-  private async findScheduleRow(room: string, timeout = DEFAULT_TIMEOUT): Promise<WebElement> {
-    return this.driver.wait(until.elementLocated(this.scheduleRowLocator(room)), timeout);
+  private async findScheduleRow(room: string): Promise<WebElement> {
+    return this.wait.located(this.scheduleRowLocator(room));
   }
 
-  private async waitForListPage(timeout = DEFAULT_TIMEOUT): Promise<void> {
-    await this.driver.wait(until.elementLocated(By.css('[data-testid="create-schedule-button"]')), timeout);
+  private async waitForListPage(): Promise<void> {
+    await this.wait.located(By.css('[data-testid="create-schedule-button"]'));
   }
 
   private async fillForm(data: ScheduleFormData): Promise<void> {
@@ -44,7 +42,7 @@ export class AdminSchedulePage extends BasePage {
 
   async createEntry(data: Required<ScheduleFormData>): Promise<void> {
     await this.waitAndClick(By.css('[data-testid="create-schedule-button"]'));
-    await this.driver.wait(until.elementLocated(By.css('[data-testid="schedule-form"]')), DEFAULT_TIMEOUT);
+    await this.wait.located(By.css('[data-testid="schedule-form"]'));
     await this.fillForm(data);
     await this.waitAndClick(By.css('[data-testid="schedule-form-submit"]'));
     await this.waitForListPage();
@@ -53,7 +51,7 @@ export class AdminSchedulePage extends BasePage {
   async editEntry(room: string, data: ScheduleFormData): Promise<void> {
     const row = await this.findScheduleRow(room);
     await this.click(await row.findElement(By.css('[data-testid^="edit-schedule-"]')));
-    await this.driver.wait(until.elementLocated(By.css('[data-testid="schedule-form"]')), DEFAULT_TIMEOUT);
+    await this.wait.located(By.css('[data-testid="schedule-form"]'));
     await this.fillForm(data);
     await this.waitAndClick(By.css('[data-testid="schedule-form-submit"]'));
     await this.waitForListPage();
@@ -63,21 +61,15 @@ export class AdminSchedulePage extends BasePage {
   async deleteEntry(room: string): Promise<void> {
     const row = await this.findScheduleRow(room);
     await this.click(await row.findElement(By.css('[data-testid^="delete-schedule-"]')));
-    const alert = await this.driver.wait(until.alertIsPresent(), DEFAULT_TIMEOUT);
-    await alert.accept();
-    await this.driver.wait(until.stalenessOf(row), DEFAULT_TIMEOUT);
+    await this.wait.acceptAlert();
+    await this.wait.replaced(row);
   }
 
   async expectEntryVisible(room: string): Promise<void> {
-    const row = await this.findScheduleRow(room);
-    expect(await row.isDisplayed()).to.be.true;
+    await this.wait.visible(this.scheduleRowLocator(room));
   }
 
-  async expectEntryHidden(room: string, timeout = DEFAULT_TIMEOUT): Promise<void> {
-    await this.driver.wait(
-      async () => (await this.driver.findElements(this.scheduleRowLocator(room))).length === 0,
-      timeout,
-      `Expected room "${room}" to be gone from the schedule`,
-    );
+  async expectEntryHidden(room: string): Promise<void> {
+    await this.wait.gone(this.scheduleRowLocator(room));
   }
 }

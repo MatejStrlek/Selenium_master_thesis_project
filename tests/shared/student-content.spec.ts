@@ -1,7 +1,7 @@
 import { expect } from 'chai';
-import { By, WebDriver, until } from 'selenium-webdriver';
+import { By, WebDriver } from 'selenium-webdriver';
 import { openSession, closeSession } from '../../utils/session';
-import { DEFAULT_TIMEOUT } from '../../utils/env';
+import { Wait } from '../../utils/wait';
 import { LoginPage } from '../../pages/LoginPage';
 import { AdminCourseContentPage } from '../../pages/admin/AdminCourseContentPage';
 import { StudentCourseContentPage } from '../../pages/student/StudentCourseContentPage';
@@ -60,11 +60,7 @@ describe('Student course content viewing', () => {
 
     // Student opens the content item and sees its body.
     await studentCourseContentPage.viewContent(title);
-    const heading = await driver.wait(
-      until.elementLocated(By.xpath(`//h3[normalize-space()="${title}"]`)),
-      DEFAULT_TIMEOUT,
-    );
-    expect(await heading.isDisplayed()).to.be.true;
+    await new Wait(driver).visible(By.xpath(`//h3[normalize-space()="${title}"]`));
     const contentBody = await driver.findElement(By.css('[data-testid="content-body"]'));
     expect(await contentBody.getText()).to.include(body);
     await studentCourseContentPage.logout();

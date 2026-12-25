@@ -1,7 +1,5 @@
-import { By, until, WebElement } from 'selenium-webdriver';
-import { expect } from 'chai';
+import { By, WebElement } from 'selenium-webdriver';
 import { BasePage } from '../BasePage';
-import { DEFAULT_TIMEOUT } from '../../utils/env';
 
 /**
  * /student/courses/{courseId}/content — published content list, plus the
@@ -18,8 +16,8 @@ export class StudentCourseContentPage extends BasePage {
     return By.xpath(`//tr[td/strong[normalize-space()="${title}"]]`);
   }
 
-  private async findContentRow(title: string, timeout = DEFAULT_TIMEOUT): Promise<WebElement> {
-    return this.driver.wait(until.elementLocated(this.contentRowLocator(title)), timeout);
+  private async findContentRow(title: string): Promise<WebElement> {
+    return this.wait.located(this.contentRowLocator(title));
   }
 
   async viewContent(title: string): Promise<void> {
@@ -28,15 +26,10 @@ export class StudentCourseContentPage extends BasePage {
   }
 
   async expectContentVisible(title: string): Promise<void> {
-    const row = await this.findContentRow(title);
-    expect(await row.isDisplayed()).to.be.true;
+    await this.wait.visible(this.contentRowLocator(title));
   }
 
-  async expectContentHidden(title: string, timeout = DEFAULT_TIMEOUT): Promise<void> {
-    await this.driver.wait(
-      async () => (await this.driver.findElements(this.contentRowLocator(title))).length === 0,
-      timeout,
-      `Expected content "${title}" to be gone from the list`,
-    );
+  async expectContentHidden(title: string): Promise<void> {
+    await this.wait.gone(this.contentRowLocator(title));
   }
 }

@@ -1,8 +1,7 @@
-import { expect } from 'chai';
-import { By, until } from 'selenium-webdriver';
+import { By } from 'selenium-webdriver';
 import { openSession, closeSession } from '../../utils/session';
 import { BasePage } from '../../pages/BasePage';
-import { DEFAULT_TIMEOUT } from '../../utils/env';
+import { Wait } from '../../utils/wait';
 
 /**
  * Every role-guarded MVC route shares one access-denied handler, so a
@@ -35,11 +34,7 @@ describe('Student permissions', () => {
       const driver = await openSession('student');
 
       await new BasePage(driver).goto(path);
-      const heading = await driver.wait(
-        until.elementLocated(By.xpath(`//h2[normalize-space()="Access Denied"]`)),
-        DEFAULT_TIMEOUT,
-      );
-      expect(await heading.isDisplayed()).to.be.true;
+      await new Wait(driver).visible(By.xpath(`//h2[normalize-space()="Access Denied"]`));
     });
   }
 });

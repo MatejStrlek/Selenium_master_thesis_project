@@ -12,11 +12,12 @@ import { timed, startTest, finishTest } from './timing';
  *   S0  new browser per test, UI login per test
  *   S1  one browser per spec file (state reset between tests), UI login per test
  *   S2  as S1, but each role logs in once and its cookies are injected
+ *   S3  as S2; every explicit wait goes through utils/wait.ts (this branch)
  */
 const variant = process.env.VARIANT ?? 'S0';
-if (!['S0', 'S1', 'S2'].includes(variant)) throw new Error(`Unknown Selenium variant "${variant}"`);
+if (!['S0', 'S1', 'S2', 'S3'].includes(variant)) throw new Error(`Unknown Selenium variant "${variant}"`);
 const shareBrowser = variant !== 'S0';
-const reuseLogin = variant === 'S2';
+const reuseLogin = variant === 'S2' || variant === 'S3';
 
 export type Role = keyof typeof primaryUsers;
 
