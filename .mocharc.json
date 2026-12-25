@@ -1,5 +1,5 @@
 {
-  "require": "ts-node/register",
+  "require": ["ts-node/register", "utils/session.ts"],
   "extension": ["ts"],
   "spec": "tests/**/*.spec.ts",
   "timeout": 30000,

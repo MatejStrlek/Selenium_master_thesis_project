@@ -3,6 +3,7 @@ import { Builder, WebDriver } from 'selenium-webdriver';
 import * as chrome from 'selenium-webdriver/chrome';
 import * as firefox from 'selenium-webdriver/firefox';
 import { DOWNLOAD_DIR } from './downloads';
+import { DEFAULT_TIMEOUT } from './env';
 
 /**
  * Thesis Chapter 5, H6 (Cross-Browser Extension Effort). BROWSER=firefox
@@ -38,13 +39,10 @@ export async function createDriver(): Promise<WebDriver> {
   }
 
   const options = new chrome.Options();
-  // H2 traced this suite's flakiness to tail-latency variance from launching
-  // a fresh Chrome process in nearly every test's beforeEach — most
-  // Chrome starts are fast, but a long enough tail occasionally exceeds the
-  // 15s DEFAULT_TIMEOUT even with 2 retries. These trim first-run overhead
-  // (extension/profile/update machinery Chrome normally does on a fresh
-  // profile) rather than changing the fresh-process-per-test architecture
-  // itself, which is the thing H1/H5 actually measure.
+  options.set('timeouts', { pageLoad: DEFAULT_TIMEOUT });
+  // Benchmarks pin the exact browser; otherwise the installed Chrome is used.
+  if (process.env.CHROME_BINARY) options.setChromeBinaryPath(process.env.CHROME_BINARY);
+  // Trims the first-run work Chrome does on a fresh profile.
   options.addArguments(
     '--disable-extensions',
     '--disable-background-networking',
@@ -76,5 +74,8 @@ export async function createDriver(): Promise<WebDriver> {
     options.addArguments('--no-sandbox', '--disable-dev-shm-usage');
   }
 
-  return new Builder().forBrowser('chrome').setChromeOptions(options).build();
+  const builder = new Builder().forBrowser('chrome').setChromeOptions(options);
+  // An explicit driver path skips the Selenium Manager lookup on every launch.
+  if (process.env.CHROMEDRIVER) builder.setChromeService(new chrome.ServiceBuilder(process.env.CHROMEDRIVER));
+  return builder.build();
 }

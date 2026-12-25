@@ -1,12 +1,8 @@
 import { expect } from 'chai';
-import { WebDriver } from 'selenium-webdriver';
-import { createDriver } from '../../utils/driver';
-import { LoginPage } from '../../pages/LoginPage';
+import { openSession, closeSession } from '../../utils/session';
 import { AdminCoursesPage } from '../../pages/admin/AdminCoursesPage';
-import { primaryUsers } from '../../utils/test-data';
 
 describe('Admin course management', () => {
-  let driver: WebDriver;
   let adminCoursesPage: AdminCoursesPage;
 
   // Course codes created by the current test, deleted in afterEach so a
@@ -15,13 +11,7 @@ describe('Admin course management', () => {
   const createdCourseCodes: string[] = [];
 
   beforeEach(async () => {
-    driver = await createDriver();
-    const loginPage = new LoginPage(driver);
-    await loginPage.open();
-    await loginPage.login(primaryUsers.admin.username, primaryUsers.admin.password);
-    await loginPage.expectLoggedIn();
-
-    adminCoursesPage = new AdminCoursesPage(driver);
+    adminCoursesPage = new AdminCoursesPage(await openSession('admin'));
     await adminCoursesPage.open();
   });
 
@@ -30,7 +20,7 @@ describe('Admin course management', () => {
       await adminCoursesPage.open();
       await adminCoursesPage.deleteCourse(code);
     }
-    await driver.quit();
+    await closeSession();
   });
 
   it('lists seeded courses', async () => {

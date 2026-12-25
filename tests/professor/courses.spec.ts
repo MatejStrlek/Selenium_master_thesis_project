@@ -1,27 +1,18 @@
 import { expect } from 'chai';
-import { WebDriver } from 'selenium-webdriver';
-import { createDriver } from '../../utils/driver';
-import { LoginPage } from '../../pages/LoginPage';
+import { openSession, closeSession } from '../../utils/session';
 import { ProfessorCoursesPage } from '../../pages/professor/ProfessorCoursesPage';
-import { primaryUsers, course, courseId } from '../../utils/test-data';
+import { course, courseId } from '../../utils/test-data';
 
 describe('Professor course list', () => {
-  let driver: WebDriver;
   let professorCoursesPage: ProfessorCoursesPage;
 
   beforeEach(async () => {
-    driver = await createDriver();
-    const loginPage = new LoginPage(driver);
-    await loginPage.open();
-    await loginPage.login(primaryUsers.professor.username, primaryUsers.professor.password);
-    await loginPage.expectLoggedIn();
-
-    professorCoursesPage = new ProfessorCoursesPage(driver);
+    professorCoursesPage = new ProfessorCoursesPage(await openSession('professor'));
     await professorCoursesPage.open();
   });
 
   afterEach(async () => {
-    await driver.quit();
+    await closeSession();
   });
 
   it('shows only courses the professor teaches', async () => {

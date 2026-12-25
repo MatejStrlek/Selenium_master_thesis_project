@@ -1,12 +1,9 @@
 import { expect } from 'chai';
-import { WebDriver } from 'selenium-webdriver';
-import { createDriver } from '../../utils/driver';
-import { LoginPage } from '../../pages/LoginPage';
+import { openSession, closeSession } from '../../utils/session';
 import { AdminUsersPage } from '../../pages/admin/AdminUsersPage';
 import { primaryUsers } from '../../utils/test-data';
 
 describe('Admin user management', () => {
-  let driver: WebDriver;
   let adminUsersPage: AdminUsersPage;
 
   // Usernames created by the current test, deleted in afterEach — same
@@ -14,13 +11,7 @@ describe('Admin user management', () => {
   const createdUsernames: string[] = [];
 
   beforeEach(async () => {
-    driver = await createDriver();
-    const loginPage = new LoginPage(driver);
-    await loginPage.open();
-    await loginPage.login(primaryUsers.admin.username, primaryUsers.admin.password);
-    await loginPage.expectLoggedIn();
-
-    adminUsersPage = new AdminUsersPage(driver);
+    adminUsersPage = new AdminUsersPage(await openSession('admin'));
     await adminUsersPage.open();
   });
 
@@ -29,7 +20,7 @@ describe('Admin user management', () => {
       await adminUsersPage.open();
       await adminUsersPage.deleteUser(username);
     }
-    await driver.quit();
+    await closeSession();
   });
 
   it('creates a new user', async () => {

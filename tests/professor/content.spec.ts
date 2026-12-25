@@ -1,31 +1,22 @@
 import { expect } from 'chai';
-import { WebDriver } from 'selenium-webdriver';
-import { createDriver } from '../../utils/driver';
-import { LoginPage } from '../../pages/LoginPage';
+import { openSession, closeSession } from '../../utils/session';
 import { ProfessorCourseContentPage } from '../../pages/professor/ProfessorCourseContentPage';
-import { primaryUsers, courseId } from '../../utils/test-data';
+import { courseId } from '../../utils/test-data';
 
 describe('Professor course content management', () => {
-  let driver: WebDriver;
   let professorCourseContentPage: ProfessorCourseContentPage;
 
   const createdTitles: string[] = [];
 
   beforeEach(async () => {
-    driver = await createDriver();
-    const loginPage = new LoginPage(driver);
-    await loginPage.open();
-    await loginPage.login(primaryUsers.professor.username, primaryUsers.professor.password);
-    await loginPage.expectLoggedIn();
-
-    professorCourseContentPage = new ProfessorCourseContentPage(driver);
+    professorCourseContentPage = new ProfessorCourseContentPage(await openSession('professor'));
   });
 
   afterEach(async () => {
     for (const title of createdTitles.splice(0)) {
       await professorCourseContentPage.deleteContent(courseId.cs101, title);
     }
-    await driver.quit();
+    await closeSession();
   });
 
   it('creates a new content item', async () => {

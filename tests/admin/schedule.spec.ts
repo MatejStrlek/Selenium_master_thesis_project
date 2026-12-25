@@ -1,12 +1,8 @@
-import { expect } from 'chai';
-import { WebDriver } from 'selenium-webdriver';
-import { createDriver } from '../../utils/driver';
-import { LoginPage } from '../../pages/LoginPage';
+import { openSession, closeSession } from '../../utils/session';
 import { AdminSchedulePage } from '../../pages/admin/AdminSchedulePage';
-import { primaryUsers, courseId } from '../../utils/test-data';
+import { courseId } from '../../utils/test-data';
 
 describe('Admin schedule management', () => {
-  let driver: WebDriver;
   let adminSchedulePage: AdminSchedulePage;
 
   // Rooms created by the current test, deleted in afterEach — same
@@ -14,13 +10,7 @@ describe('Admin schedule management', () => {
   const createdRooms: string[] = [];
 
   beforeEach(async () => {
-    driver = await createDriver();
-    const loginPage = new LoginPage(driver);
-    await loginPage.open();
-    await loginPage.login(primaryUsers.admin.username, primaryUsers.admin.password);
-    await loginPage.expectLoggedIn();
-
-    adminSchedulePage = new AdminSchedulePage(driver);
+    adminSchedulePage = new AdminSchedulePage(await openSession('admin'));
     await adminSchedulePage.open();
   });
 
@@ -29,7 +19,7 @@ describe('Admin schedule management', () => {
       await adminSchedulePage.open();
       await adminSchedulePage.deleteEntry(room);
     }
-    await driver.quit();
+    await closeSession();
   });
 
   it('creates a new schedule entry', async () => {

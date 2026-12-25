@@ -1,6 +1,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { WebDriver } from 'selenium-webdriver';
+import { DEFAULT_TIMEOUT } from './env';
 
 export const DOWNLOAD_DIR = path.join(__dirname, '..', '.downloads');
 
@@ -29,7 +30,7 @@ export async function prepareDownloadDir(driver: WebDriver): Promise<void> {
   }
 }
 
-export async function waitForDownload(extension: string, timeoutMs = 15000): Promise<string> {
+export async function waitForDownload(extension: string, timeoutMs = DEFAULT_TIMEOUT): Promise<string> {
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
     const match = fs

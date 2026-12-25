@@ -1,7 +1,6 @@
 import { By, until, WebElement } from 'selenium-webdriver';
 import { BasePage } from '../BasePage';
-
-const DEFAULT_TIMEOUT = 20000;
+import { DEFAULT_TIMEOUT } from '../../utils/env';
 
 /** /professor/courses — courses taught by the logged-in professor. */
 export class ProfessorCoursesPage extends BasePage {

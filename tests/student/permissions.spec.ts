@@ -1,8 +1,8 @@
 import { expect } from 'chai';
-import { By, WebDriver, until } from 'selenium-webdriver';
-import { createDriver } from '../../utils/driver';
-import { LoginPage } from '../../pages/LoginPage';
-import { primaryUsers } from '../../utils/test-data';
+import { By, until } from 'selenium-webdriver';
+import { openSession, closeSession } from '../../utils/session';
+import { BasePage } from '../../pages/BasePage';
+import { DEFAULT_TIMEOUT } from '../../utils/env';
 
 /**
  * Every role-guarded MVC route shares one access-denied handler, so a
@@ -23,27 +23,23 @@ const blockedRoutes = [
 ] as const;
 
 describe('Student permissions', () => {
+  afterEach(async () => {
+    await closeSession();
+  });
+
   // Generated at file-collection time (module load), not at runtime inside
   // a single test — each row becomes its own named `it()`, reported
   // individually rather than one test looping silently over all six.
   for (const { path, label } of blockedRoutes) {
     it(`student is blocked from the ${label} (${path})`, async () => {
-      const driver: WebDriver = await createDriver();
-      try {
-        const loginPage = new LoginPage(driver);
-        await loginPage.open();
-        await loginPage.login(primaryUsers.student.username, primaryUsers.student.password);
-        await loginPage.expectLoggedIn();
+      const driver = await openSession('student');
 
-        await loginPage.goto(path);
-        const heading = await driver.wait(
-          until.elementLocated(By.xpath(`//h2[normalize-space()="Access Denied"]`)),
-          15000,
-        );
-        expect(await heading.isDisplayed()).to.be.true;
-      } finally {
-        await driver.quit();
-      }
+      await new BasePage(driver).goto(path);
+      const heading = await driver.wait(
+        until.elementLocated(By.xpath(`//h2[normalize-space()="Access Denied"]`)),
+        DEFAULT_TIMEOUT,
+      );
+      expect(await heading.isDisplayed()).to.be.true;
     });
   }
 });

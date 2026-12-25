@@ -1,8 +1,7 @@
 import { By, until, WebElement } from 'selenium-webdriver';
 import { expect } from 'chai';
 import { BasePage } from '../BasePage';
-
-const DEFAULT_TIMEOUT = 20000;
+import { DEFAULT_TIMEOUT } from '../../utils/env';
 
 export type ContentType = 'LECTURE' | 'ASSIGNMENT' | 'QUIZ' | 'READING_MATERIAL' | 'ANNOUNCEMENT' | 'OTHER';
 

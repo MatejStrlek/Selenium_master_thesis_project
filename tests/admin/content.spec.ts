@@ -1,12 +1,9 @@
 import { expect } from 'chai';
-import { WebDriver } from 'selenium-webdriver';
-import { createDriver } from '../../utils/driver';
-import { LoginPage } from '../../pages/LoginPage';
+import { openSession, closeSession } from '../../utils/session';
 import { AdminCourseContentPage } from '../../pages/admin/AdminCourseContentPage';
-import { primaryUsers, courseId } from '../../utils/test-data';
+import { courseId } from '../../utils/test-data';
 
 describe('Admin course content management', () => {
-  let driver: WebDriver;
   let adminCourseContentPage: AdminCourseContentPage;
 
   // Content titles created by the current test, deleted in afterEach — same
@@ -14,20 +11,14 @@ describe('Admin course content management', () => {
   const createdTitles: string[] = [];
 
   beforeEach(async () => {
-    driver = await createDriver();
-    const loginPage = new LoginPage(driver);
-    await loginPage.open();
-    await loginPage.login(primaryUsers.admin.username, primaryUsers.admin.password);
-    await loginPage.expectLoggedIn();
-
-    adminCourseContentPage = new AdminCourseContentPage(driver);
+    adminCourseContentPage = new AdminCourseContentPage(await openSession('admin'));
   });
 
   afterEach(async () => {
     for (const title of createdTitles.splice(0)) {
       await adminCourseContentPage.deleteContent(courseId.cs101, title);
     }
-    await driver.quit();
+    await closeSession();
   });
 
   it('creates a new content item', async () => {

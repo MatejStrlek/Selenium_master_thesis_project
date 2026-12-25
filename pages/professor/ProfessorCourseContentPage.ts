@@ -2,8 +2,7 @@ import { By, until, WebElement } from 'selenium-webdriver';
 import { expect } from 'chai';
 import { BasePage } from '../BasePage';
 import type { ContentFormData } from '../admin/AdminCourseContentPage';
-
-const DEFAULT_TIMEOUT = 20000;
+import { DEFAULT_TIMEOUT } from '../../utils/env';
 
 /**
  * /professor/courses/{courseId}/content — list, create, edit, delete,

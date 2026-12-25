@@ -1,28 +1,20 @@
-import { WebDriver } from 'selenium-webdriver';
-import { createDriver } from '../../utils/driver';
-import { LoginPage } from '../../pages/LoginPage';
+import { openSession, closeSession } from '../../utils/session';
 import { StudentCoursesPage } from '../../pages/student/StudentCoursesPage';
 import { StudentEnrollmentsPage } from '../../pages/student/StudentEnrollmentsPage';
-import { primaryUsers, course } from '../../utils/test-data';
+import { course } from '../../utils/test-data';
 
 describe('Student course enrollment', () => {
-  let driver: WebDriver;
   let studentCoursesPage: StudentCoursesPage;
   let studentEnrollmentsPage: StudentEnrollmentsPage;
 
   beforeEach(async () => {
-    driver = await createDriver();
-    const loginPage = new LoginPage(driver);
-    await loginPage.open();
-    await loginPage.login(primaryUsers.student.username, primaryUsers.student.password);
-    await loginPage.expectLoggedIn();
-
+    const driver = await openSession('student');
     studentCoursesPage = new StudentCoursesPage(driver);
     studentEnrollmentsPage = new StudentEnrollmentsPage(driver);
   });
 
   afterEach(async () => {
-    await driver.quit();
+    await closeSession();
   });
 
   it('can enroll in an available course', async () => {

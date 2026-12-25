@@ -1,6 +1,7 @@
 import { expect } from 'chai';
 import { By, WebDriver, until } from 'selenium-webdriver';
-import { createDriver } from '../../utils/driver';
+import { openSession, closeSession } from '../../utils/session';
+import { DEFAULT_TIMEOUT } from '../../utils/env';
 import { LoginPage } from '../../pages/LoginPage';
 import { DashboardPage } from '../../pages/DashboardPage';
 import { StudentCoursesPage } from '../../pages/student/StudentCoursesPage';
@@ -11,11 +12,9 @@ import { primaryUsers, courseId } from '../../utils/test-data';
 /**
  * The language dropdown lives in the shared navbar every authenticated role
  * sees, and Spring's SessionLocaleResolver keys locale off the HTTP session,
- * not the request. Every test below logs in with its own fresh driver/session
- * (the normal pattern in this suite anyway, unlike the Playwright repo's
- * shared per-role storageState) — Selenium never risks the session-sharing
- * race that reference suite hit precisely because nothing here reuses a
- * saved session across tests to begin with.
+ * not the request. Every test below therefore opens a session without a role
+ * and logs in itself, in every variant: a login shared between tests (S2)
+ * would leak one test's language into another.
  */
 const roleCases = [
   { username: primaryUsers.admin.username, password: primaryUsers.admin.password, firstName: 'Admin' },
@@ -23,7 +22,7 @@ const roleCases = [
   { username: primaryUsers.student.username, password: primaryUsers.student.password, firstName: 'Sara' },
 ];
 
-async function textVisible(driver: WebDriver, tag: string, text: string, timeout = 15000): Promise<boolean> {
+async function textVisible(driver: WebDriver, tag: string, text: string, timeout = DEFAULT_TIMEOUT): Promise<boolean> {
   const el = await driver.wait(
     until.elementLocated(By.xpath(`//${tag}[normalize-space()="${text}"]`)),
     timeout,
@@ -35,12 +34,12 @@ describe('Language switching', () => {
   let driver: WebDriver;
 
   afterEach(async () => {
-    await driver.quit();
+    await closeSession();
   });
 
   for (const { username, password, firstName } of roleCases) {
     it(`${username} sees the dashboard translated in all 3 supported languages`, async () => {
-      driver = await createDriver();
+      driver = await openSession();
       const loginPage = new LoginPage(driver);
       const dashboardPage = new DashboardPage(driver);
 
@@ -64,11 +63,11 @@ describe('Language persistence', () => {
   let driver: WebDriver;
 
   afterEach(async () => {
-    await driver.quit();
+    await closeSession();
   });
 
   it('locale persists across navigation without a ?lang= param', async () => {
-    driver = await createDriver();
+    driver = await openSession();
     const loginPage = new LoginPage(driver);
     const dashboardPage = new DashboardPage(driver);
     const studentCoursesPage = new StudentCoursesPage(driver);
@@ -93,11 +92,11 @@ describe('Content-bearing page localization', () => {
   let driver: WebDriver;
 
   afterEach(async () => {
-    await driver.quit();
+    await closeSession();
   });
 
   it('admin sees the course list page translated', async () => {
-    driver = await createDriver();
+    driver = await openSession();
     const loginPage = new LoginPage(driver);
     const adminCoursesPage = new AdminCoursesPage(driver);
 
@@ -117,7 +116,7 @@ describe('Content-bearing page localization', () => {
   });
 
   it('student sees the course materials page translated', async () => {
-    driver = await createDriver();
+    driver = await openSession();
     const loginPage = new LoginPage(driver);
     const studentCourseContentPage = new StudentCourseContentPage(driver);
 

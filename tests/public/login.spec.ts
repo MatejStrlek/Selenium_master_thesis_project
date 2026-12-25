@@ -1,6 +1,6 @@
 import { expect } from 'chai';
 import { WebDriver } from 'selenium-webdriver';
-import { createDriver } from '../../utils/driver';
+import { openSession, closeSession } from '../../utils/session';
 import { LoginPage } from '../../pages/LoginPage';
 
 describe('Login page', () => {
@@ -8,13 +8,13 @@ describe('Login page', () => {
   let loginPage: LoginPage;
 
   beforeEach(async () => {
-    driver = await createDriver();
+    driver = await openSession();
     loginPage = new LoginPage(driver);
     await loginPage.open();
   });
 
   afterEach(async () => {
-    await driver.quit();
+    await closeSession();
   });
 
   it('shows username, password, and submit fields', async () => {

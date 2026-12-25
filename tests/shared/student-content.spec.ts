@@ -1,6 +1,7 @@
 import { expect } from 'chai';
 import { By, WebDriver, until } from 'selenium-webdriver';
-import { createDriver } from '../../utils/driver';
+import { openSession, closeSession } from '../../utils/session';
+import { DEFAULT_TIMEOUT } from '../../utils/env';
 import { LoginPage } from '../../pages/LoginPage';
 import { AdminCourseContentPage } from '../../pages/admin/AdminCourseContentPage';
 import { StudentCourseContentPage } from '../../pages/student/StudentCourseContentPage';
@@ -24,14 +25,14 @@ describe('Student course content viewing', () => {
   let studentCourseContentPage: StudentCourseContentPage;
 
   beforeEach(async () => {
-    driver = await createDriver();
+    driver = await openSession();
     loginPage = new LoginPage(driver);
     adminCourseContentPage = new AdminCourseContentPage(driver);
     studentCourseContentPage = new StudentCourseContentPage(driver);
   });
 
   afterEach(async () => {
-    await driver.quit();
+    await closeSession();
   });
 
   it('admin publishes content, then a student can view it', async () => {
@@ -61,7 +62,7 @@ describe('Student course content viewing', () => {
     await studentCourseContentPage.viewContent(title);
     const heading = await driver.wait(
       until.elementLocated(By.xpath(`//h3[normalize-space()="${title}"]`)),
-      15000,
+      DEFAULT_TIMEOUT,
     );
     expect(await heading.isDisplayed()).to.be.true;
     const contentBody = await driver.findElement(By.css('[data-testid="content-body"]'));

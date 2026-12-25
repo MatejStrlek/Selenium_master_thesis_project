@@ -1,8 +1,6 @@
 import { By, WebDriver, WebElement, until } from 'selenium-webdriver';
 import { Select } from 'selenium-webdriver/lib/select';
-import { baseURL } from '../utils/env';
-
-const DEFAULT_TIMEOUT = 20000;
+import { baseURL, DEFAULT_TIMEOUT } from '../utils/env';
 
 export class BasePage {
   constructor(protected driver: WebDriver) {}

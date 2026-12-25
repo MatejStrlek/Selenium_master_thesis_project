@@ -1,32 +1,24 @@
 import { expect } from 'chai';
-import { WebDriver } from 'selenium-webdriver';
-import { createDriver } from '../../utils/driver';
-import { LoginPage } from '../../pages/LoginPage';
+import { openSession, closeSession } from '../../utils/session';
 import { ProfessorCoursesPage } from '../../pages/professor/ProfessorCoursesPage';
 import { ProfessorGradingPage } from '../../pages/professor/ProfessorGradingPage';
 import { prepareDownloadDir } from '../../utils/downloads';
-import { primaryUsers, course } from '../../utils/test-data';
+import { course } from '../../utils/test-data';
 
 describe('Professor grading', () => {
-  let driver: WebDriver;
   let professorCoursesPage: ProfessorCoursesPage;
   let professorGradingPage: ProfessorGradingPage;
 
   beforeEach(async () => {
-    driver = await createDriver();
+    const driver = await openSession('professor');
     await prepareDownloadDir(driver);
-
-    const loginPage = new LoginPage(driver);
-    await loginPage.open();
-    await loginPage.login(primaryUsers.professor.username, primaryUsers.professor.password);
-    await loginPage.expectLoggedIn();
 
     professorCoursesPage = new ProfessorCoursesPage(driver);
     professorGradingPage = new ProfessorGradingPage(driver);
   });
 
   afterEach(async () => {
-    await driver.quit();
+    await closeSession();
   });
 
   // Reads MATH201's roster, deliberately separate from CS101 below, which

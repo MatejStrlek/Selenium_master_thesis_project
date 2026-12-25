@@ -1,7 +1,6 @@
 import { By, until } from 'selenium-webdriver';
 import { BasePage } from './BasePage';
-
-const DEFAULT_TIMEOUT = 20000;
+import { DEFAULT_TIMEOUT } from '../utils/env';
 
 export class LoginPage extends BasePage {
   private usernameInput = By.css('#username');
